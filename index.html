@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberTrack PRO v4.1</title>
+<meta name="theme-color" content="#070b14">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#070b14;--card:rgba(17,24,39,.78);--line:rgba(148,163,184,.16);--accent:#22d3ee;--accent2:#818cf8;--text:#e5e7eb;--muted:#94a3b8;--good:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Noto Nastaliq Urdu","Segoe UI",sans-serif}
+body{background:radial-gradient(1200px 600px at 80% -10%,#1e1b4b55,transparent),radial-gradient(900px 500px at 0% 0%,#0e749055,transparent),var(--bg);color:var(--text);padding:14px;line-height:1.7;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto}
+header{text-align:center;padding:10px 0 14px}
+header h1{font-size:1.4rem;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{font-size:.78rem;color:var(--muted)}
+.search{display:flex;gap:8px;direction:ltr;margin-bottom:10px}
+.search input{flex:1;min-width:0;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:#fff;font-size:1rem;outline:none}
+.search input:focus{border-color:var(--accent)}
+.btn{border:none;border-radius:14px;padding:0 20px;font-weight:700;cursor:pointer;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#031018}
+.btn:disabled{opacity:.5}
+.hist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;direction:ltr}
+.hist span{font-size:.72rem;padding:3px 10px;border-radius:99px;background:#1e293b;color:var(--muted);cursor:pointer;border:1px solid var(--line)}
+.loader{display:none;text-align:center;color:var(--accent);margin:12px 0;font-weight:700}
+.sources{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;direction:ltr}
+.chip{font-size:.7rem;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.chip.ok{color:var(--good);border-color:#34d39955}
+.chip.fail{color:var(--bad);border-color:#f8717155}
+.chip.run{color:var(--warn);border-color:#fbbf2455}
+.card{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h3{font-size:.98rem;color:var(--accent);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.85rem}
+.row:last-child{border-bottom:none}
+.row span{color:var(--muted);white-space:nowrap}
+.row b{font-weight:500;direction:ltr;text-align:right;font-family:ui-monospace,monospace;word-break:break-all;max-width:68%}
+.note{font-size:.8rem;color:var(--muted);padding:4px 0}
+.err{color:var(--bad);font-size:.82rem}
+.meter{height:10px;border-radius:99px;background:#1e293b;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;width:0;transition:width .6s;border-radius:99px}
+.score{display:flex;align-items:baseline;gap:8px}
+.score big{font-size:2.2rem;font-weight:800}
+.flag{font-size:.82rem;padding:3px 0;display:flex;justify-content:space-between}
+.flag.up{color:var(--bad)}.flag.down{color:var(--good)}
+.dns-type{margin-top:8px;font-size:.78rem;color:var(--accent2);font-weight:700;direction:ltr;text-align:left}
+.rec{direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:.78rem;color:#e2e8f0;word-break:break-all;padding:2px 0}
+.sublist{max-height:240px;overflow:auto;direction:ltr;text-align:left;background:#050810;border-radius:10px;padding:8px;font-family:ui-monospace,monospace;font-size:.78rem}
+.sublist div{padding:3px 0;border-bottom:1px solid #0f172a;display:flex;justify-content:space-between;gap:8px;word-break:break-all}
+.sublist a{color:var(--accent);text-decoration:none;white-space:nowrap}
+.mini{width:100%;margin:6px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#0b1220;color:#fff;direction:ltr;font-size:.85rem;outline:none}
+.group{margin-top:10px;font-size:.78rem;color:var(--muted)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:ltr;margin-top:6px}
+.tools a{display:block;text-align:center;padding:10px 6px;border-radius:12px;background:#111c33;border:1px solid var(--line);color:#fff;text-decoration:none;font-size:.8rem}
+.tools a:active{background:var(--accent);color:#000}
+.copy{margin:4px 0 24px;width:100%;padding:13px;border-radius:14px;font-size:.95rem}
+.disc{font-size:.72rem;color:var(--muted);text-align:center;padding-bottom:20px}
+
+/* ===== v4.1 modern ===== */
+:root{--r:20px}
+[data-theme=light]{--bg:#f1f5f9;--card:rgba(255,255,255,.9);--line:rgba(15,23,42,.12);--text:#0f172a;--muted:#475569;--accent:#0891b2;--accent2:#6366f1}
+[data-theme=light] body{background:radial-gradient(900px 500px at 90% -10%,#c7d2fe88,transparent),radial-gradient(800px 400px at 0 0,#a5f3fc88,transparent),var(--bg)}
+[data-theme=light] .search input,[data-theme=light] .mini{background:#fff;color:#0f172a}
+[data-theme=light] .sublist{background:#f8fafc}
+[data-theme=light] .sublist div{border-color:#e2e8f0}
+[data-theme=light] .tools a{background:#fff;color:#0f172a}
+[data-theme=light] .row b,[data-theme=light] .rec{color:#0f172a}
+[data-theme=light] .chip{background:#fff}
+body{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+header{position:relative}
+.theme{position:absolute;top:8px;left:0;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;width:38px;height:38px;font-size:1.1rem;cursor:pointer}
+.search{position:sticky;top:0;z-index:9;padding:8px 0;background:linear-gradient(var(--bg) 75%,transparent)}
+.search input{box-shadow:0 4px 24px #0004;border-radius:16px}
+.btn{box-shadow:0 4px 18px #22d3ee44;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.card{border-radius:var(--r);box-shadow:0 8px 30px #0003;animation:rise .45s both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card h3{cursor:pointer;user-select:none}
+.card h3::after{content:'⌄';margin-right:8px;color:var(--muted);transition:transform .2s}
+.card.collapsed h3::after{transform:rotate(90deg)}
+.card.collapsed>:not(h3){display:none}
+.card.collapsed h3{margin-bottom:0;border-bottom:none;padding-bottom:0}
+.loader{position:relative}
+.loader::after{content:'';display:block;height:3px;margin-top:8px;border-radius:9px;background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:200% 100%;animation:sweep 1.1s linear infinite}
+@keyframes sweep{from{background-position:200% 0}to{background-position:-200% 0}}
+.tools a{border-radius:14px;transition:.15s}
+.score big{font-size:2.8rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <button class="theme" id="themeBtn" aria-label="تھیم">🌓</button>
+  <h1>🛰️ CyberTrack PRO v4.1</h1>
+  <p>ڈومین، لنک یا IP کا مکمل عوامی ڈیٹا پوسٹ مارٹم</p>
+</header>
+
+<div class="search">
+  <input id="q" type="text" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="لنک، ڈومین یا IP پیسٹ کریں">
+  <button class="btn" id="go">اسکین</button>
+</div>
+<div class="hist" id="hist"></div>
+<div class="loader" id="loader">⚡ تجزیہ جاری ہے...</div>
+
+<div id="out" style="display:none">
+  <div class="sources" id="sources"></div>
+
+  <div class="card"><h3>🎯 خطرے کا اندازہ</h3><div id="sRisk" class="note">⏳</div></div>
+  <div class="card"><h3>🔗 لنک کی ساخت</h3><div id="sUrl"></div></div>
+  <div class="card"><h3>🌐 سرور اور نیٹ ورک</h3><div id="sNet" class="note">⏳</div></div>
+  <div class="card"><h3>📅 رجسٹریشن اور عمر</h3><div id="sReg" class="note">⏳</div></div>
+  <div class="card"><h3>🧬 DNS ریکارڈز</h3><div id="sDns" class="note">⏳</div></div>
+  <div class="card"><h3>✉️ ای میل سیکیورٹی (SPF / DMARC)</h3><div id="sMail" class="note">⏳</div></div>
+  <div class="card"><h3>🔍 سب ڈومینز <span class="chip" id="subCount">0</span></h3><div id="sSub" class="note">⏳</div></div>
+  <div class="card"><h3>🕸️ جڑی ہوئی سائٹس اور نیٹ ورک <span class="chip" id="linkCount">0</span></h3><div id="sLink" class="note">⏳</div></div>
+  <div class="card"><h3>🕵️ کیا یہ لنک میری ہسٹری میں ہے؟</h3>
+    <div class="note">اپنی براؤزنگ ہسٹری کی فائل (Google Takeout کی JSON، یا CSV/TXT) چنیں۔ فائل فون سے باہر کہیں نہیں جاتی، سارا کام اسی صفحے میں ہوتا ہے۔</div>
+    <input type="file" id="histFile" class="mini" accept=".json,.csv,.txt,.html,.xml">
+    <div id="histOut"></div>
+  </div>
+  <div class="card"><h3>🕰️ ویب آرکائیو</h3><div id="sArc" class="note">⏳</div></div>
+  <div class="card"><h3>🛠️ گہری تحقیق کے ٹولز</h3><div id="sTools"></div></div>
+
+  <button class="btn copy" id="copyBtn">📋 پوری رپورٹ کاپی کریں</button>
+  <p class="disc">یہ صرف عوامی معلومات پر مبنی اندازہ ہے۔ حتمی فیصلے سے پہلے VirusTotal اور URLScan بھی دیکھیں۔ مشکوک سائٹ کبھی اپنے اصل فون پر نہ کھولیں۔</p>
+</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let R = {};
+
+/* ---------- helpers ---------- */
+async function getJSON(url, ms = 12000, opts = {}) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: c.signal, ...opts });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+async function getText(url, ms = 12000) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: c.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.text();
+  } finally { clearTimeout(t); }
+}
+function chip(name, state) {
+  let el = document.getElementById('chip-' + name);
+  if (!el) { el = document.createElement('span'); el.id = 'chip-' + name; $('sources').appendChild(el); }
+  el.className = 'chip ' + state;
+  el.textContent = (state === 'ok' ? '✓ ' : state === 'fail' ? '✗ ' : '… ') + name;
+}
+const row = (k, v) => `<div class="row"><span>${k}</span><b>${v}</b></div>`;
+function sec(n) { return R.sec[n] || (R.sec[n] = []); }
+function put(id, html) { $(id).innerHTML = html; }
+
+const MULTI_SLD = ['co','com','org','net','gov','edu','ac','or','ne','go'];
+function baseDomain(h) {
+  const p = h.split('.');
+  if (p.length <= 2) return h;
+  if (p[p.length - 1].length === 2 && MULTI_SLD.includes(p[p.length - 2])) return p.slice(-3).join('.');
+  return p.slice(-2).join('.');
+}
+function parseInput(raw) {
+  raw = raw.trim();
+  if (!raw) return null;
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw);
+  let url;
+  try { url = new URL(hasScheme ? raw : 'http://' + raw); } catch { return null; }
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  const isIP = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+  if (!isIP && !host.includes('.')) return null;
+  return { url, host, isIP, base: isIP ? host : baseDomain(host), full: hasScheme || raw.includes('/') || raw.includes('?') };
+}
+
+/* ---------- DNS over HTTPS with fallback ---------- */
+const TYPES = { A:1, NS:2, CNAME:5, SOA:6, PTR:12, MX:15, TXT:16, AAAA:28, CAA:257 };
+async function doh(name, type) {
+  const urls = [
+    `https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${type}`,
+    `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`
+  ];
+  let last;
+  for (const u of urls) {
+    try {
+      const j = await getJSON(u, 9000, { headers: { accept: 'application/dns-json' } });
+      return (j.Answer || []).filter(a => a.type === TYPES[type]).map(a => a.data);
+    } catch (e) { last = e; }
+  }
+  throw last || new Error('dns');
+}
+
+/* ---------- geo with fallback ---------- */
+async function geo(ip) {
+  try {
+    const d = await getJSON(`https://ipwho.is/${ip}`);
+    if (d.success === false) throw new Error();
+    return { isp: d.connection?.isp, org: d.connection?.org, asn: d.connection?.asn, country: d.country, city: d.city, region: d.region, src: 'ipwho.is' };
+  } catch {
+    const d = await getJSON(`https://ipapi.co/${ip}/json/`);
+    if (d.error) throw new Error();
+    return { isp: d.org, org: d.org, asn: d.asn, country: d.country_name, city: d.city, region: d.region, src: 'ipapi.co' };
+  }
+}
+
+/* ---------- sections ---------- */
+function urlInfo(p) {
+  const u = p.url, S = sec('لنک کی ساخت');
+  let h = row('ہوسٹ', esc(p.host)) + row('بنیادی ڈومین', esc(p.base)) + row('پروٹوکول', esc(u.protocol.replace(':', '')));
+  S.push('ہوسٹ: ' + p.host, 'بنیادی ڈومین: ' + p.base);
+  if (u.pathname && u.pathname !== '/') { h += row('پاتھ', esc(u.pathname)); S.push('پاتھ: ' + u.pathname); }
+  const params = [...u.searchParams.entries()];
+  if (params.length) { h += row('پیرامیٹرز', esc(params.map(([k, v]) => k + '=' + v).join(' & '))); S.push('پیرامیٹرز: ' + params.map(([k, v]) => k + '=' + v).join('&')); }
+  put('sUrl', h);
+  R.flagsLink = [];
+  const short = ['bit.ly','tinyurl.com','t.co','cutt.ly','is.gd','rb.gy','shorturl.at','ow.ly','tiny.cc','t.ly'];
+  if (short.includes(p.host)) R.flagsLink.push([15, 'لنک شارٹنر استعمال ہوا (اصل منزل چھپی ہے)']);
+  if (p.host.startsWith('xn--') || p.host.includes('.xn--')) R.flagsLink.push([20, 'پیونی کوڈ ڈومین (نقلی حروف کا خطرہ)']);
+  if (p.isIP) R.flagsLink.push([15, 'لنک میں ڈومین کی جگہ سیدھا IP ہے']);
+  if (!p.isIP && p.host.split('.').length > 4) R.flagsLink.push([8, 'بہت زیادہ سب ڈومین لیول']);
+  if (/[?&](url|redirect|next|goto|return)=https?/i.test(u.search)) R.flagsLink.push([10, 'لنک میں دوسرا لنک چھپا ہے (ری ڈائریکٹ)']);
+  if (u.protocol === 'http:' && p.full) R.flagsLink.push([5, 'غیر محفوظ HTTP لنک']);
+}
+
+async function netScan(p) {
+  const S = sec('سرور اور نیٹ ورک');
+  chip('DNS', 'run');
+  let ips = [], v6 = [], cname = [];
+  try {
+    if (p.isIP) {
+      ips = [p.host];
+      try {
+        const rev = p.host.split('.').reverse().join('.') + '.in-addr.arpa';
+        const ptr = await doh(rev, 'PTR');
+        if (ptr.length) R.ptr = ptr.map(x => x.replace(/\.$/, ''));
+      } catch {}
+    } else {
+      [ips, v6, cname] = await Promise.all([doh(p.host, 'A'), doh(p.host, 'AAAA').catch(() => []), doh(p.host, 'CNAME').catch(() => [])]);
+    }
+    chip('DNS', 'ok');
+  } catch (e) { chip('DNS', 'fail'); put('sNet', '<div class="err">DNS جواب نہیں ملا۔ نیٹ ورک یا DNS بلاک ہو سکتا ہے۔</div>'); return; }
+  R.ips = ips;
+  let h = '';
+  if (!p.isIP) h += row('ڈومین', esc(p.host));
+  h += row('IPv4', ips.length ? esc(ips.join(', ')) : 'نہیں ملا (ڈومین ایکٹیو نہیں؟)');
+  S.push('IPv4: ' + ips.join(', '));
+  if (v6.length) { h += row('IPv6', esc(v6.slice(0, 2).join(', '))); S.push('IPv6: ' + v6.join(', ')); }
+  if (cname.length) { h += row('CNAME', esc(cname.map(x => x.replace(/\.$/, '')).join(', '))); S.push('CNAME: ' + cname.join(', ')); }
+  if (R.ptr) { h += row('ریورس DNS', esc(R.ptr.join(', '))); S.push('PTR: ' + R.ptr.join(', ')); }
+  put('sNet', h);
+
+  if (ips.length) {
+    chip('GeoIP', 'run');
+    try {
+      const out = await Promise.all(ips.slice(0, 3).map(ip => geo(ip).then(g => ({ ip, g }))));
+      out.forEach(({ ip, g }) => {
+        h += `<div class="group">📍 ${esc(ip)}</div>`;
+        h += row('ISP / ہوسٹنگ', esc(g.isp || g.org || 'نامعلوم'));
+        h += row('ASN', esc(g.asn ? 'AS' + g.asn : '-'));
+        h += row('ملک / شہر', esc([g.country, g.region, g.city].filter(Boolean).join(', ') || '-'));
+        S.push(`${ip}: ${g.isp || g.org || '?'} | ${g.country || '?'} ${g.city || ''}`);
+        if (/cloudflare|akamai|fastly|amazon|google|microsoft/i.test((g.isp || '') + (g.org || ''))) R.cdn = g.isp || g.org;
+        R.country = R.country || g.country;
+      });
+      if (R.cdn) h += `<div class="note">ℹ️ سائٹ ${esc(R.cdn)} جیسی سروس کے پیچھے ہو سکتی ہے، اصل سرور IP چھپا ہو سکتا ہے۔</div>`;
+      put('sNet', h);
+      chip('GeoIP', 'ok');
+    } catch { chip('GeoIP', 'fail'); put('sNet', h + '<div class="err">IP کا مقام/ISP لوڈ نہیں ہوا۔ نیچے ٹولز سے دیکھیں۔</div>'); }
+  }
+}
+
+async function dnsRecords(p) {
+  const S = sec('DNS ریکارڈز');
+  const base = p.base;
+  const jobs = [['NS', base], ['MX', base], ['TXT', base], ['SOA', base], ['CAA', base]];
+  const res = await Promise.allSettled(jobs.map(([t, n]) => doh(n, t)));
+  let h = '', anyOk = false;
+  res.forEach((r, i) => {
+    const t = jobs[i][0];
+    if (r.status === 'fulfilled') {
+      anyOk = true;
+      if (r.value.length) {
+        h += `<div class="dns-type">${t}</div>` + r.value.map(x => `<div class="rec">${esc(x.replace(/\.$/, ''))}</div>`).join('');
+        S.push(t + ': ' + r.value.join(' | '));
+        if (t === 'NS') R.ns = r.value.map(x => x.replace(/\.$/, '').toLowerCase());
+        if (t === 'MX') R.mx = r.value;
+        if (t === 'TXT') R.txt = r.value;
+      }
+    }
+  });
+  if (!anyOk) { put('sDns', '<div class="err">DNS ریکارڈز نہیں ملے۔</div>'); return; }
+  put('sDns', h || '<div class="note">کوئی ریکارڈ نہیں ملا۔</div>');
+  if (R.ns && R.ns.some(x => x.includes('cloudflare'))) R.cdn = R.cdn || 'Cloudflare';
+}
+
+async function emailSec(p) {
+  const S = sec('ای میل سیکیورٹی');
+  await new Promise(r => setTimeout(r, 1200)); // wait for TXT from dnsRecords
+  let txt = R.txt || [];
+  let dmarc = [];
+  try { dmarc = await doh('_dmarc.' + p.base, 'TXT'); } catch {}
+  const spf = txt.find(x => /v=spf1/i.test(x));
+  const dm = dmarc.find(x => /v=DMARC1/i.test(x));
+  R.hasSPF = !!spf; R.hasDMARC = !!dm; R.hasMX = !!(R.mx && R.mx.length);
+  let h = row('MX (ای میل سرور)', R.hasMX ? esc(R.mx.slice(0, 3).join(', ')) : 'نہیں ہے');
+  h += row('SPF', spf ? '✅ موجود' : '❌ نہیں');
+  h += row('DMARC', dm ? '✅ موجود' : '❌ نہیں');
+  if (spf) h += `<div class="rec">${esc(spf)}</div>`;
+  if (dm) h += `<div class="rec">${esc(dm)}</div>`;
+  S.push('MX: ' + (R.hasMX ? 'ہاں' : 'نہیں'), 'SPF: ' + (spf ? 'ہاں' : 'نہیں'), 'DMARC: ' + (dm ? 'ہاں' : 'نہیں'));
+  put('sMail', h);
+}
+
+async function rdapScan(p) {
+  const S = sec('رجسٹریشن');
+  chip('RDAP', 'run');
+  const tld = p.base.split('.').pop();
+  const urls = [`https://rdap.org/domain/${p.base}`];
+  if (tld === 'com') urls.push(`https://rdap.verisign.com/com/v1/domain/${p.base}`);
+  if (tld === 'net') urls.push(`https://rdap.verisign.com/net/v1/domain/${p.base}`);
+  let data, last;
+  for (const u of urls) { try { data = await getJSON(u, 14000); break; } catch (e) { last = e; } }
+  if (!data) {
+    chip('RDAP', 'fail');
+    put('sReg', '<div class="err">رجسٹریشن ڈیٹا نہیں ملا (کچھ ملکی ڈومینز RDAP سپورٹ نہیں کرتے)۔ نیچے WHOIS ٹول استعمال کریں۔</div>');
+    return;
+  }
+  const ev = a => data.events?.find(e => e.eventAction === a)?.eventDate;
+  const created = ev('registration'), expires = ev('expiration'), changed = ev('last changed');
+  const reg = data.entities?.find(e => e.roles?.includes('registrar'));
+  const registrar = reg?.vcardArray?.[1]?.find(i => i[0] === 'fn')?.[3] || '-';
+  const fmt = d => d ? d.split('T')[0] : '-';
+  let h = row('بننے کی تاریخ', esc(fmt(created)));
+  if (created) {
+    const days = Math.floor((Date.now() - new Date(created)) / 864e5);
+    R.ageDays = days;
+    const y = Math.floor(days / 365), m = Math.floor((days % 365) / 30);
+    h += row('عمر', `${days} دن (${y} سال ${m} ماہ)`);
+    S.push(`بنا: ${fmt(created)} (${days} دن)`);
+  }
+  h += row('آخری تبدیلی', esc(fmt(changed)));
+  h += row('ختم ہونے کی تاریخ', esc(fmt(expires)));
+  h += row('رجسٹرار', esc(registrar));
+  if (data.status?.length) h += row('اسٹیٹس', esc(data.status.slice(0, 3).join(', ')));
+  if (data.nameservers?.length) h += row('NS (رجسٹری)', esc(data.nameservers.map(n => n.ldhName?.toLowerCase()).join(', ')));
+  S.push('رجسٹرار: ' + registrar, 'ختم: ' + fmt(expires));
+  R.registrar = registrar;
+  put('sReg', h);
+  chip('RDAP', 'ok');
+}
+
+async function subScan(p) {
+  const S = sec('سب ڈومینز');
+  const base = p.base;
+  const subs = new Set();
+  const noteSib = n => { n = String(n).trim().toLowerCase().replace(/^\*\./, ''); if (n && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(n) && n !== base && !n.endsWith('.' + base)) (R.sibs = R.sibs || new Set()).add(n); };
+  const add = n => {
+    n = String(n).trim().toLowerCase().replace(/^\*\./, '');
+    if (n && (n === base || n.endsWith('.' + base)) && /^[a-z0-9.-]+$/.test(n)) subs.add(n);
+  };
+  const tries = [
+    ['CertSpotter', async () => {
+      const j = await getJSON(`https://api.certspotter.com/v1/issuances?domain=${base}&include_subdomains=true&expand=dns_names`, 20000);
+      j.forEach(c => (c.dns_names || []).forEach(n => { add(n); noteSib(n); }));
+    }],
+    ['HackerTarget', async () => {
+      const t = await getText(`https://api.hackertarget.com/hostsearch/?q=${base}`);
+      if (/error|API count/i.test(t)) throw new Error();
+      t.split('\n').forEach(l => add(l.split(',')[0]));
+    }],
+    ['crt.sh', async () => {
+      const j = await getJSON(`https://crt.sh/?q=%25.${base}&output=json`, 25000);
+      j.forEach(c => String(c.name_value).split('\n').forEach(n => { add(n); noteSib(n); }));
+    }]
+  ];
+  const results = await Promise.allSettled(tries.map(async ([n, f]) => { chip(n, 'run'); try { await f(); chip(n, 'ok'); } catch (e) { chip(n, 'fail'); throw e; } }));
+  const sorted = [...subs].sort();
+  R.subs = sorted;
+  $('subCount').textContent = sorted.length;
+  if (!sorted.length) {
+    put('sSub', '<div class="note">کوئی سب ڈومین نہیں ملا یا ذرائع بلاک/محدود ہیں۔ نیچے crt.sh ٹول آزمائیں۔</div>');
+    return;
+  }
+  S.push(`کل ${sorted.length}:`, ...sorted.slice(0, 200));
+  put('sSub', `<input class="mini" id="subFilter" placeholder="سب ڈومین میں تلاش...">` +
+    `<div class="sublist" id="subBox"></div>`);
+  const draw = f => {
+    const list = sorted.filter(x => x.includes(f)).slice(0, 400);
+    $('subBox').innerHTML = list.map(s => `<div><span>${esc(s)}</span><a target="_blank" rel="noopener" href="https://dns.google/resolve?name=${encodeURIComponent(s)}&type=A">[IP]</a></div>`).join('') || '<div>کوئی نتیجہ نہیں</div>';
+  };
+  draw('');
+  $('subFilter').oninput = e => draw(e.target.value.trim().toLowerCase());
+  // interesting subdomains
+  const hot = sorted.filter(s => /(admin|login|panel|api|dev|test|staging|vpn|mail|cpanel|dashboard|portal|secure|pay)/.test(s.replace('.' + base, '')));
+  if (hot.length) $('sSub').insertAdjacentHTML('beforeend', `<div class="note">⚠️ دلچسپ نام: ${esc(hot.slice(0, 8).join(', '))}</div>`);
+}
+
+async function archiveScan(p) {
+  const S = sec('آرکائیو');
+  chip('Wayback', 'run');
+  try {
+    const [first, last] = await Promise.all([
+      getJSON(`https://archive.org/wayback/available?url=${encodeURIComponent(p.host)}&timestamp=19960101`),
+      getJSON(`https://archive.org/wayback/available?url=${encodeURIComponent(p.host)}`)
+    ]);
+    const f = first.archived_snapshots?.closest, l = last.archived_snapshots?.closest;
+    const fd = s => s ? `${s.timestamp.slice(0, 4)}-${s.timestamp.slice(4, 6)}-${s.timestamp.slice(6, 8)}` : '-';
+    let h = '';
+    if (!f && !l) {
+      h = '<div class="note">آرکائیو میں کوئی ریکارڈ نہیں۔ یہ نئی یا چھپی ہوئی سائٹ کی علامت ہو سکتی ہے۔</div>';
+      R.noArchive = true;
+    } else {
+      h += row('پہلا اسنیپ شاٹ', f ? `<a style="color:#22d3ee" target="_blank" rel="noopener" href="${esc(f.url.replace('http://', 'https://'))}">${fd(f)}</a>` : '-');
+      h += row('تازہ اسنیپ شاٹ', l ? `<a style="color:#22d3ee" target="_blank" rel="noopener" href="${esc(l.url.replace('http://', 'https://'))}">${fd(l)}</a>` : '-');
+      S.push('پہلا: ' + fd(f), 'تازہ: ' + fd(l));
+    }
+    put('sArc', h);
+    chip('Wayback', 'ok');
+  } catch { chip('Wayback', 'fail'); put('sArc', '<div class="err">آرکائیو جواب نہیں دے رہا۔ نیچے لنک سے ہاتھ سے دیکھیں۔</div>'); }
+}
+
+
+let HIST = null;
+function loadHistFile(file) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    const t = String(fr.result), items = [];
+    const hostOf = u => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; } };
+    try {
+      const j = JSON.parse(t);
+      const arr = Array.isArray(j) ? j : (j['Browser History'] || j.history || []);
+      arr.forEach(e => {
+        if (e && e.url) {
+          const h = hostOf(e.url); if (!h) return;
+          let ms = e.time_usec ? Math.floor(e.time_usec / 1000) : null;
+          if (ms && (ms < 631152000000 || ms > 4102444800000)) ms = null;
+          items.push({ host: h, url: e.url, title: e.title || '', t: ms });
+        }
+      });
+    } catch {}
+    if (!items.length) {
+      for (const m of t.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})[^\s"'<>,]*/gi))
+        items.push({ host: m[1].toLowerCase().replace(/^www\./, ''), url: m[0], title: '', t: null });
+    }
+    HIST = items;
+    if (!items.length) { $('histOut').innerHTML = '<div class="err">فائل میں کوئی لنک نہیں ملا۔ شاید فارمیٹ مختلف ہے۔</div>'; return; }
+    runHist();
+  };
+  fr.readAsText(file);
+}
+function runHist() {
+  const box = $('histOut');
+  if (!HIST) return;
+  const host = R.host || (parseInput($('q').value) || {}).host;
+  if (!host) { box.innerHTML = `<div class="note">✅ ${HIST.length} اندراجات لوڈ ہو گئے۔ اب اوپر لنک اسکین کریں۔</div>`; return; }
+  const isIP = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+  const base = isIP ? host : baseDomain(host);
+  const direct = HIST.filter(e => e.host === host || e.host === base || e.host.endsWith('.' + base));
+  const linked = new Set([...(R.linkedList || []), ...(R.sibs ? [...R.sibs] : [])]);
+  const lh = new Map();
+  HIST.forEach(e => {
+    const b = baseDomain(e.host);
+    if (!(e.host === host || e.host === base || e.host.endsWith('.' + base)) && (linked.has(e.host) || linked.has(b))) lh.set(b, (lh.get(b) || 0) + 1);
+  });
+  const fd = ms => new Date(ms).toLocaleDateString();
+  let h = `<div class="note">📂 ${HIST.length} اندراجات میں تلاش: <b>${esc(host)}</b></div>`;
+  if (direct.length) {
+    const ts = direct.map(e => e.t).filter(Boolean).sort((a, b) => a - b);
+    h += `<div class="flag down"><span>✅ یہ سائٹ آپ کی ہسٹری میں ${direct.length} بار ملی</span></div>`;
+    if (ts.length) h += row('پہلی بار', fd(ts[0])) + row('آخری بار', fd(ts[ts.length - 1]));
+    h += '<div class="sublist">' + direct.slice(0, 10).map(e => `<div><span>${esc((e.title || e.url).slice(0, 80))}</span><span>${e.t ? fd(e.t) : ''}</span></div>`).join('') + '</div>';
+  } else h += '<div class="note">❌ یہ سائٹ اس فائل میں نہیں ملی۔ (ہسٹری مٹی ہو سکتی ہے، یا فائل میں پرانا ڈیٹا نہیں۔)</div>';
+  if (lh.size) {
+    h += `<div class="flag up"><span>⚠️ اسی نیٹ ورک کی ${lh.size} دوسری جڑی سائٹس بھی ہسٹری میں ملیں</span></div>`;
+    h += '<div class="sublist">' + [...lh.entries()].map(([d, n]) => `<div><span>${esc(d)}</span><span>${n} بار</span></div>`).join('') + '</div>';
+  } else if (R.linkedList && R.linkedList.length) h += '<div class="note">جڑی ہوئی سائٹس میں سے کوئی اس فائل میں نہیں ملی۔</div>';
+  put('histOut', h);
+  const S = sec('ہسٹری میں تلاش'); S.length = 0;
+  S.push(`براہ راست: ${direct.length} بار`, ...[...lh.entries()].map(([d, n]) => `جڑی: ${d} (${n})`));
+}
+
+async function linkScan(p) {
+  const S = sec('جڑی ہوئی سائٹس');
+  const ip = (R.ips || [])[0];
+  const found = new Map(); // domain -> reason
+  const mark = (d, why) => { d = String(d).toLowerCase().trim(); if (d && d !== p.host && d !== p.base && !d.endsWith('.' + p.base)) { const a = found.get(d) || []; if (!a.includes(why)) a.push(why); found.set(d, a); } };
+  let h = '';
+  chip('LinkScan', 'run');
+
+  // 1. ایک ہی سرٹیفکیٹ
+  (R.sibs ? [...R.sibs] : []).forEach(d => mark(d, 'ایک ہی SSL سرٹیفکیٹ'));
+
+  // 2. ایک ہی IP
+  const shared = R.cdn && /cloudflare|akamai|fastly|amazon|google|microsoft/i.test(R.cdn);
+  if (ip && !shared) {
+    try {
+      const j = await getJSON(`https://urlscan.io/api/v1/search/?q=${encodeURIComponent('page.ip:"' + ip + '"')}&size=100`, 15000);
+      (j.results || []).forEach(r => r.page?.domain && mark(r.page.domain, 'ایک ہی IP (URLScan)'));
+    } catch {}
+    try {
+      const t = await getText(`https://api.hackertarget.com/reverseiplookup/?q=${ip}`, 12000);
+      if (!/error|API count|No DNS/i.test(t)) t.split('\n').forEach(d => mark(d, 'ایک ہی IP (Reverse IP)'));
+    } catch {}
+  } else if (shared) {
+    h += `<div class="note">⚠️ سائٹ ${esc(R.cdn)} کے پیچھے ہے، اس لیے IP والا ربط قابل اعتماد نہیں۔ ٹریکنگ IDs پر زیادہ بھروسا کریں۔</div>`;
+  }
+
+  // 3. سائٹ کے سورس سے ٹریکنگ IDs
+  let ids = {};
+  try {
+    const src = await getText(`https://api.allorigins.win/raw?url=${encodeURIComponent('https://' + p.host)}`, 18000);
+    const uniq = (re, g = 0) => [...new Set([...src.matchAll(re)].map(m => m[g]))].slice(0, 8);
+    ids = {
+      'Google Analytics / GTM': uniq(/\b(?:G-[A-Z0-9]{8,12}|UA-\d{4,10}-\d{1,3}|GTM-[A-Z0-9]{4,8})\b/g),
+      'AdSense': uniq(/ca-pub-\d{10,20}/g),
+      'Facebook Pixel': uniq(/fbq\(\s*['"]init['"]\s*,\s*['"](\d{8,20})['"]/g, 1),
+      'Telegram': uniq(/(?:t\.me|telegram\.me)\/[A-Za-z0-9_+]{3,}/g),
+      'WhatsApp': uniq(/(?:wa\.me\/|api\.whatsapp\.com\/send\?phone=)\+?\d{6,15}/g),
+      'ای میل': uniq(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/g).filter(x => !/\.(png|jpg|svg|webp|gif)$/i.test(x))
+    };
+    const title = (src.match(/<title[^>]*>([^<]{1,120})/i) || [])[1];
+    if (title) h += row('پیج ٹائٹل', esc(title.trim()));
+    S.push('ٹائٹل: ' + (title || '-'));
+  } catch { h += '<div class="note">ℹ️ سائٹ کا سورس لوڈ نہیں ہو سکا (سائٹ بلاک یا بند)۔ IDs ہاتھ سے view-source سے دیکھیں۔</div>'; }
+
+  const idKeys = Object.keys(ids).filter(k => ids[k] && ids[k].length);
+  if (idKeys.length) {
+    h += '<div class="group">🔑 مشترک شناختی نشانیاں (انہیں سرچ کریں)</div>';
+    idKeys.forEach(k => {
+      h += `<div class="dns-type">${k}</div>`;
+      ids[k].forEach(v => {
+        const q = encodeURIComponent('"' + v + '"');
+        h += `<div class="rec">${esc(v)} <a style="color:#22d3ee" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}">[Google]</a> <a style="color:#22d3ee" target="_blank" rel="noopener" href="https://publicwww.com/websites/${q}/">[PublicWWW]</a></div>`;
+      });
+      S.push(k + ': ' + ids[k].join(', '));
+    });
+  }
+
+  const list = [...found.entries()].sort((a, b) => b[1].length - a[1].length);
+  $('linkCount').textContent = list.length;
+  R.linkedList = list.map(([d]) => d);
+  if (list.length) {
+    h += `<div class="group">🕸️ ممکنہ جڑے ہوئے ڈومین (${list.length})</div><input class="mini" id="linkFilter" placeholder="تلاش..."><div class="sublist" id="linkBox"></div>`;
+    S.push(`جڑے ڈومین ${list.length}:`, ...list.slice(0, 150).map(([d, w]) => d + ' ← ' + w.join(' + ')));
+  } else h += '<div class="note">کوئی جڑا ہوا ڈومین خودکار طریقے سے نہیں ملا۔ نیچے IDs اور ٹولز سے ہاتھ سے تلاش کریں۔</div>';
+  h += `<div class="note">💡 جتنے زیادہ ربط (IP + سرٹیفکیٹ + ID) ایک ساتھ ملیں، اتنا مضبوط ثبوت کہ سائٹس ایک ہی ہاتھ کی ہیں۔ صرف ایک ربط کمزور ثبوت ہے۔</div>`;
+  put('sLink', h);
+  if (list.length) {
+    const draw = f => { $('linkBox').innerHTML = list.filter(([d]) => d.includes(f)).slice(0, 300).map(([d, w]) => `<div><span>${esc(d)}</span><span style="color:#94a3b8;font-size:.7rem">${esc(w.join(' + '))}</span></div>`).join('') || '<div>کوئی نتیجہ نہیں</div>'; };
+    draw(''); $('linkFilter').oninput = e => draw(e.target.value.trim().toLowerCase());
+  }
+  chip('LinkScan', 'ok');
+}
+
+function toolsGrid(p) {
+  const h = p.host, b = p.base, ip = (R.ips && R.ips[0]) || (p.isIP ? p.host : '');
+  const G = (title, arr) => `<div class="group">${title}</div><div class="tools">` + arr.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('') + '</div>';
+  let html = G('🛡️ ساکھ اور سیکیورٹی', [
+    ['VirusTotal', p.isIP ? `https://www.virustotal.com/gui/ip-address/${h}` : `https://www.virustotal.com/gui/domain/${h}`],
+    ['URLScan', `https://urlscan.io/search/#${encodeURIComponent(h)}`],
+    ['Google Safe Browsing', `https://transparencyreport.google.com/safe-browsing/search?url=${encodeURIComponent(h)}`],
+    ['ScamAdviser', `https://www.scamadviser.com/check-website/${h}`],
+    ['AbuseIPDB', ip ? `https://www.abuseipdb.com/check/${ip}` : `https://www.abuseipdb.com/`],
+    ['URLVoid', `https://www.urlvoid.com/scan/${h}/`]
+  ]);
+  html += G('🔬 تکنیکی تحقیق', [
+    ['crt.sh سرٹیفکیٹس', `https://crt.sh/?q=${b}`],
+    ['Shodan', `https://www.shodan.io/search?query=hostname:${h}`],
+    ['Censys', `https://search.censys.io/search?resource=hosts&q=${h}`],
+    ['SecurityTrails', `https://securitytrails.com/domain/${b}/dns`],
+    ['DNSDumpster', `https://dnsdumpster.com/`],
+    ['BuiltWith ٹیکنالوجی', `https://builtwith.com/${h}`],
+    ['ViewDNS ریورس IP', `https://viewdns.info/reverseip/?host=${h}&t=1`],
+    ['BGP / ASN', ip ? `https://bgp.he.net/ip/${ip}` : `https://bgp.he.net/dns/${b}`]
+  ]);
+  html += G('📋 مالک اور تاریخ', [
+    ['WHOIS', `https://who.is/whois/${b}`],
+    ['ICANN Lookup', `https://lookup.icann.org/en/lookup?name=${b}`],
+    ['Wayback', `https://web.archive.org/web/*/${h}`],
+    ['DomainTools', `https://whois.domaintools.com/${b}`]
+  ]);
+  html += G('🔎 گوگل سرچ (رپورٹس اور شکایات)', [
+    ['"domain" scam', `https://www.google.com/search?q=%22${h}%22+scam+OR+fraud+OR+fake`],
+    ['"domain" review', `https://www.google.com/search?q=%22${h}%22+review`],
+    ['site: انڈیکس', `https://www.google.com/search?q=site:${h}`],
+    ['Reddit / فورمز', `https://www.google.com/search?q=%22${h}%22+site:reddit.com`]
+  ]);
+  put('sTools', html);
+}
+
+/* ---------- risk ---------- */
+function riskScore(p) {
+  let s = 0; const f = [];
+  const add = (n, t) => { s += n; f.push([n, t]); };
+  if (R.ageDays != null) {
+    if (R.ageDays < 30) add(40, 'ڈومین 30 دن سے بھی کم پرانا');
+    else if (R.ageDays < 180) add(22, 'ڈومین 6 ماہ سے کم پرانا');
+    else if (R.ageDays > 1095) add(-10, 'ڈومین 3 سال سے پرانا');
+  } else if (!p.isIP) add(8, 'رجسٹریشن کی تاریخ معلوم نہیں ہو سکی');
+  (R.flagsLink || []).forEach(([n, t]) => add(n, t));
+  if (!p.isIP) {
+    const tld = p.base.split('.').pop();
+    if (['xyz','top','click','icu','vip','bet','loan','work','online','site','live','shop','cfd','sbs','buzz','cyou','monster','rest'].includes(tld)) add(14, `مشکوک مقبول TLD: .${tld}`);
+    const name = p.base.split('.')[0];
+    const kw = ['bet','casino','win','bonus','login','secure','verify','wallet','claim','gift','free','prize','bank','update','account','crypto','invest','profit','loan'].filter(k => name.includes(k));
+    if (kw.length) add(Math.min(18, kw.length * 8), 'ڈومین نام میں حساس الفاظ: ' + kw.join(', '));
+    if ((name.match(/-/g) || []).length >= 2) add(8, 'ڈومین میں کئی ہائفن');
+    if (/\d{3,}/.test(name)) add(6, 'ڈومین نام میں لمبے نمبر');
+    if (name.length > 25) add(5, 'بہت لمبا ڈومین نام');
+    if (R.hasSPF === false && R.hasDMARC === false) add(4, 'SPF اور DMARC دونوں نہیں');
+    if (R.noArchive) add(8, 'ویب آرکائیو میں کوئی ریکارڈ نہیں');
+    if (R.ips && R.ips.length === 0) add(6, 'ڈومین کا کوئی IP نہیں (بند یا حذف)');
+  }
+  s = Math.max(0, Math.min(100, s));
+  const label = s < 25 ? 'کم' : s < 50 ? 'درمیانہ' : s < 75 ? 'زیادہ' : 'بہت زیادہ';
+  const color = s < 25 ? 'var(--good)' : s < 50 ? 'var(--warn)' : 'var(--bad)';
+  let h = `<div class="score"><big style="color:${color}">${s}</big><span>/100 · خطرہ: <b style="color:${color}">${label}</b></span></div>
+  <div class="meter"><i style="width:${s}%;background:${color}"></i></div>`;
+  h += f.map(([n, t]) => `<div class="flag ${n > 0 ? 'up' : 'down'}"><span>${esc(t)}</span><span>${n > 0 ? '+' : ''}${n}</span></div>`).join('');
+  h += '<div class="note">یہ اندازہ خودکار اصولوں پر ہے، حتمی ثبوت نہیں۔</div>';
+  put('sRisk', h);
+  const S = sec('خطرے کا اندازہ'); S.push(`اسکور: ${s}/100 (${label})`, ...f.map(([n, t]) => `${n > 0 ? '+' : ''}${n} ${t}`));
+}
+
+/* ---------- main ---------- */
+function loadHist() { try { return JSON.parse(localStorage.getItem('ct_hist') || '[]'); } catch { return []; } }
+function saveHist(v) {
+  try { const a = [v, ...loadHist().filter(x => x !== v)].slice(0, 12); localStorage.setItem('ct_hist', JSON.stringify(a)); } catch {}
+  drawHist();
+}
+function drawHist() {
+  $('hist').innerHTML = loadHist().map(h => `<span data-v="${esc(h)}">${esc(h)}</span>`).join('');
+  $('hist').querySelectorAll('span').forEach(s => s.onclick = () => { $('q').value = s.dataset.v; scan(); });
+}
+
+async function scan() {
+  const p = parseInput($('q').value);
+  if (!p) { alert('براہ کرم درست لنک، ڈومین یا IP درج کریں'); return; }
+  R = { sec: {}, host: p.host, input: $('q').value.trim(), isIP: p.isIP };
+  $('go').disabled = true; $('loader').style.display = 'block'; $('out').style.display = 'block';
+  $('sources').innerHTML = '';
+  ['sRisk','sNet','sReg','sDns','sMail','sSub','sLink','sArc'].forEach(i => put(i, '<div class="note">⏳ انتظار...</div>'));
+  $('subCount').textContent = '0'; $('linkCount').textContent = '0';
+  saveHist(p.input || $('q').value.trim());
+  urlInfo(p);
+  toolsGrid(p);
+
+  const jobs = [netScan(p), archiveScan(p)];
+  if (!p.isIP) jobs.push(dnsRecords(p), rdapScan(p), subScan(p), emailSec(p));
+  else ['sReg','sDns','sMail','sSub'].forEach(i => put(i, '<div class="note">IP کے لیے یہ حصہ لاگو نہیں۔</div>'));
+  await Promise.allSettled(jobs);
+  if (!p.isIP) { try { await linkScan(p); } catch { put('sLink', '<div class="err">جڑی سائٹس کا تجزیہ مکمل نہیں ہوا۔</div>'); } }
+  else put('sLink', '<div class="note">IP کے لیے: نیچے ٹولز سے Reverse IP دیکھیں۔</div>');
+  toolsGrid(p);
+  riskScore(p);
+  runHist();
+  $('loader').style.display = 'none'; $('go').disabled = false;
+  $('out').scrollIntoView({ behavior: 'smooth' });
+}
+
+$('go').onclick = scan;
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') scan(); });
+$('copyBtn').onclick = async () => {
+  const lines = [`CyberTrack رپورٹ`, `ہدف: ${R.input}`, `وقت: ${new Date().toLocaleString()}`, ''];
+  Object.entries(R.sec).forEach(([k, v]) => { lines.push('== ' + k + ' =='); lines.push(...v); lines.push(''); });
+  const txt = lines.join('\n');
+  try { await navigator.clipboard.writeText(txt); alert('رپورٹ کاپی ہو گئی ✅'); }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); alert('رپورٹ کاپی ہو گئی ✅'); } catch { alert('کاپی نہیں ہو سکی'); }
+    ta.remove();
+  }
+};
+$('histFile').onchange = e => { if (e.target.files[0]) loadHistFile(e.target.files[0]); };
+drawHist();
+
+document.querySelectorAll('.card h3').forEach(h => h.onclick = () => h.parentElement.classList.toggle('collapsed'));
+const setTheme = t => { document.documentElement.dataset.theme = t; try { localStorage.setItem('ct_theme', t); } catch {} };
+let _t = 'dark'; try { _t = localStorage.getItem('ct_theme') || 'dark'; } catch {}
+setTheme(_t);
+$('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+</script>
+</body>
+</html>
