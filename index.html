@@ -685,6 +685,154 @@ let _t = 'dark'; try { _t = localStorage.getItem('ct_theme') || 'dark'; } catch 
 setTheme(_t);
 $('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
-</script>
+</script><!-- CyberTrack PRO - ایڈوانس فون نمبر پوسٹ مارٹم سیکشن -->
+<div id="cyberPhoneModule" style="background: linear-gradient(145deg, #ffffff, #f0f4f8); padding: 18px; border-radius: 16px; border: 1px solid #d1d9e6; margin: 20px 0; font-family: system-ui, -apple-system, sans-serif; box-shadow: 0 4px 15px rgba(0,0,0,0.05);" dir="rtl">
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+    <h3 style="margin: 0; color: #0d47a1; font-size: 18px;">🛡️ فون نمبر کا ایڈوانس پوسٹ مارٹم</h3>
+    <span style="background: #e3f2fd; color: #1565c0; font-size: 11px; padding: 3px 8px; border-radius: 12px; font-weight: bold;">OSINT PRO</span>
+  </div>
+  <p style="margin: 0 0 12px 0; font-size: 13px; color: #546e7a;">
+    نیٹ ورک، ملک، سوشل میڈیا رجسٹریشن اور عوامی ڈیٹا لیکس کی مکمل جانچ کریں۔
+  </p>
+
+  <!-- ان پٹ باکس اور بٹن -->
+  <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+    <input type="tel" id="advPhoneInput" placeholder="مثلاً: 0501234567 یا +92300..." dir="ltr" style="flex: 1; padding: 12px; border: 2px solid #cfd8dc; border-radius: 10px; font-size: 16px; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='#1976d2'" onblur="this.style.borderColor='#cfd8dc'" />
+    <button onclick="executeAdvancedPhoneAudit()" style="background: linear-gradient(135deg, #1976d2, #0d47a1); color: white; border: none; padding: 0 20px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; box-shadow: 0 2px 8px rgba(25,118,210,0.3);">
+      اسکین
+    </button>
+  </div>
+
+  <!-- نتائج کا ڈبہ -->
+  <div id="advPhoneResults"></div>
+</div>
+
+<script>
+function executeAdvancedPhoneAudit() {
+  const rawInput = document.getElementById('advPhoneInput').value.trim();
+  const resultContainer = document.getElementById('advPhoneResults');
+
+  if (!rawInput) {
+    resultContainer.innerHTML = '<div style="background:#ffebee; color:#c62828; padding:10px; border-radius:8px; font-size:14px;">⚠️ براہ کرم پہلے فون نمبر درج کریں۔</div>';
+    return;
+  }
+
+  // 1. نمبر کی صفائی اور سمارٹ فارمیٹنگ
+  let phone = rawInput.replace(/[\s\-\(\)\.]/g, '');
+  if (phone.startsWith('00')) phone = '+' + phone.substring(2);
+
+  // مقامی نمبرز کو خودکار بین الاقوامی کوڈ دینا
+  if (phone.startsWith('03') && phone.length === 11) {
+    phone = '+92' + phone.substring(1);
+  } else if (phone.startsWith('05') && phone.length === 10) {
+    phone = '+966' + phone.substring(1); // سعودی عرب (نوٹ: یو اے ای کے لیے بھی 05 استعمال ہوتا ہے)
+  }
+
+  if (!/^\+\d{9,15}$/.test(phone)) {
+    resultContainer.innerHTML = '<div style="background:#ffebee; color:#c62828; padding:10px; border-radius:8px; font-size:14px;">❌ فارمیٹ درست نہیں۔ ملک کے کوڈ (مثلاً +966 یا +92) کے ساتھ لکھیں۔</div>';
+    return;
+  }
+
+  // 2. ملک اور نیٹ ورک کی شناخت
+  let info = detectCountryAndCarrier(phone);
+  const digitsOnly = phone.replace('+', '');
+  const localZeroFormat = info.codeLength > 0 ? '0' + digitsOnly.substring(info.codeLength) : digitsOnly;
+
+  // گوگل سرچ کیوریز
+  const generalDork = encodeURIComponent(`"${phone}" OR "${digitsOnly}" OR "${localZeroFormat}"`);
+  const leakDork = encodeURIComponent(`(site:pastebin.com OR site:github.com) ("${phone}" OR "${digitsOnly}" OR "${localZeroFormat}")`);
+
+  // 3. رپورٹ تیار کرنا
+  resultContainer.innerHTML = `
+    <div style="background: #ffffff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 15px; margin-top: 12px;">
+      <!-- بنیادی تکنیکی کارڈ -->
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+        <div>
+          <span style="font-size: 12px; color: #78909c;">معیاری فارمیٹ (E.164)</span>
+          <div style="font-size: 18px; font-weight: bold; color: #263238;" dir="ltr">${phone}</div>
+        </div>
+        <button id="copyBtn" onclick="copyPhoneReport('${phone}', '${info.country}', '${info.carrier}')" style="background: #eceff1; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; color: #37474f; cursor: pointer;">
+          📋 رپورٹ کاپی کریں
+        </button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; font-size: 14px;">
+        <div style="background: #f8f9fa; padding: 8px; border-radius: 8px;">
+          <span style="color: #78909c; font-size: 12px;">ملک / ریجن:</span><br>
+          <strong>${info.flag} ${info.country}</strong>
+        </div>
+        <div style="background: #f8f9fa; padding: 8px; border-radius: 8px;">
+          <span style="color: #78909c; font-size: 12px;">نیٹ ورک آپریٹر:</span><br>
+          <strong>${info.carrier}</strong>
+        </div>
+      </div>
+
+      <!-- سیکشن 1: میسنجر اور کالر آئی ڈی -->
+      <h4 style="margin: 12px 0 8px 0; color: #0d47a1; font-size: 14px;">💬 میسنجر اور کالر آئی ڈی کی جانچ</h4>
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px;">
+        <a href="https://wa.me{digitsOnly}" target="_blank" rel="noopener noreferrer" style="display:flex; justify-content:space-between; background:#e8f5e9; color:#2e7d32; padding:9px 12px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:13px;">
+          <span>واٹس ایپ (WhatsApp) اکاؤنٹ چیک کریں</span><span>چیک کریں ↗</span>
+        </a>
+        <a href="https://t.me{digitsOnly}" target="_blank" rel="noopener noreferrer" style="display:flex; justify-content:space-between; background:#e1f5fe; color:#0277bd; padding:9px 12px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:13px;">
+          <span>ٹیلی گرام (Telegram) پروفائل چیک کریں</span><span>چیک کریں ↗</span>
+        </a>
+        <a href="https://truecaller.com{info.iso}/${digitsOnly}" target="_blank" rel="noopener noreferrer" style="display:flex; justify-content:space-between; background:#e3f2fd; color:#1565c0; padding:9px 12px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:13px;">
+          <span>ٹرو کالر (Truecaller) پر رجسٹرڈ نام</span><span>چیک کریں ↗</span>
+        </a>
+      </div>
+
+      <!-- سیکشن 2: سوشل میڈیا اکاؤنٹ ریکوری -->
+      <h4 style="margin: 12px 0 8px 0; color: #0d47a1; font-size: 14px;">🔐 سوشل میڈیا رجسٹریشن چیک (Account Discovery)</h4>
+      <p style="font-size: 11px; color: #78909c; margin: 0 0 8px 0;">ان لنکس پر نمبر ڈال کر چیک کریں کہ آیا اس نمبر پر اکاؤنٹ بنا ہوا ہے یا نہیں:</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px;">
+        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" style="background:#f3f4f6; color:#1877f2; padding:8px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:12px; text-align:center; border:1px solid #e5e7eb;">
+          📘 فیس بک (Facebook) ↗
+        </a>
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" style="background:#f3f4f6; color:#e1306c; padding:8px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:12px; text-align:center; border:1px solid #e5e7eb;">
+          📸 انسٹاگرام (Instagram) ↗
+        </a>
+        <a href="https://snapchat.com" target="_blank" rel="noopener noreferrer" style="background:#f3f4f6; color:#b59b00; padding:8px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:12px; text-align:center; border:1px solid #e5e7eb;">
+          👻 اسنیپ چیٹ (Snapchat) ↗
+        </a>
+        <a href="https://live.com" target="_blank" rel="noopener noreferrer" style="background:#f3f4f6; color:#00a4ef; padding:8px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:12px; text-align:center; border:1px solid #e5e7eb;">
+          🪟 مائیکروسافٹ (Microsoft) ↗
+        </a>
+      </div>
+
+      <!-- سیکشن 3: عوامی ویب سائٹس اور ڈیٹا لیک اسکین -->
+      <h4 style="margin: 12px 0 8px 0; color: #b71c1c; font-size: 14px;">🕵️ عوامی ویب سائٹس اور ڈیٹا لیک اسکین</h4>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://google.com{generalDork}" target="_blank" rel="noopener noreferrer" style="display:flex; justify-content:space-between; background:#fff3e0; color:#e65100; padding:9px 12px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:13px;">
+          <span>گوگل ڈیپ سرچ (تمام فارمیٹس میں ویب ریکارڈ)</span><span>اسکین ↗</span>
+        </a>
+        <a href="https://google.com{leakDork}" target="_blank" rel="noopener noreferrer" style="display:flex; justify-content:space-between; background:#ffebee; color:#c62828; padding:9px 12px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:13px;">
+          <span>ڈیٹا لیک اور کوڈ سائٹس (Pastebin / GitHub)</span><span>چیک کریں ↗</span>
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+// ممالک اور نیٹ ورکس کی پہچان کا ڈیٹابیس
+function detectCountryAndCarrier(phone) {
+  // پاکستان (+92)
+  if (phone.startsWith('+92')) {
+    let carrier = "پاکستان موبائل نیٹ ورک";
+    if (phone.startsWith('+9230') || phone.startsWith('+9232')) carrier = "Jazz (جاز / وارد)";
+    else if (phone.startsWith('+9231')) carrier = "Zong 4G (زونگ)";
+    else if (phone.startsWith('+9233')) carrier = "Ufone (یوفون)";
+    else if (phone.startsWith('+9234')) carrier = "Telenor (ٹیلی نار)";
+    else if (phone.startsWith('+92355')) carrier = "SCOM (ایس کام)";
+    return { country: "پاکستان", flag: "🇵🇰", iso: "pk", carrier: carrier, codeLength: 2 };
+  }
+
+  // سعودی عرب (+966)
+  if (phone.startsWith('+966')) {
+    let carrier = "سعودی موبائل نیٹ ورک";
+    if (/^\+9665(0|3|5)/.test(phone)) carrier = "STC (ایس ٹی سی)";
+    else if (/^\+9665(4|6)/.test(phone)) carrier = "Mobily (موبائلی)";
+    else if (/^\+9665(8|9)/.test(phone)) carrier = "Zain (زین)";
+    else if (phone.startsWith('+96657')) carrier = "Virgin / Lebara";
+
 </body>
 </html>
