@@ -835,4 +835,126 @@ function detectCountryAndCarrier(phone) {
     else if (phone.startsWith('+96657')) carrier = "Virgin / Lebara";
 
 </body>
-</html>
+</html><script>
+function executeAdvancedPhoneAudit() {
+  const rawInput = document.getElementById('advPhoneInput').value.trim();
+  const resultContainer = document.getElementById('advPhoneResults');
+
+  if (!rawInput) {
+    resultContainer.innerHTML = '<div style="background:#ffebee; color:#c62828; padding:10px; border-radius:8px; font-size:14px;">⚠️ براہ کرم پہلے فون نمبر درج کریں۔</div>';
+    return;
+  }
+
+  let phone = rawInput.replace(/[\s\-\(\)\.]/g, '');
+  if (phone.startsWith('00')) phone = '+' + phone.substring(2);
+  if (phone.startsWith('03') && phone.length === 11) phone = '+92' + phone.substring(1);
+  else if (phone.startsWith('05') && phone.length === 10) phone = '+966' + phone.substring(1);
+
+  if (!phone.startsWith('+') || phone.length < 10 || phone.length > 16) {
+    resultContainer.innerHTML = '<div style="background:#ffebee; color:#c62828; padding:10px; border-radius:8px; font-size:14px;">❌ فارمیٹ درست نہیں۔ ملک کے کوڈ (مثلاً +966 یا +92) کے ساتھ لکھیں۔</div>';
+    return;
+  }
+
+  let info = detectCountryAndCarrier(phone);
+  const digitsOnly = phone.replace('+', '');
+  const localZeroFormat = '0' + digitsOnly.substring(info.codeLength);
+
+  resultContainer.innerHTML = `
+    <div style="background: #ffffff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 15px; margin-top: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+        <div>
+          <span style="font-size: 12px; color: #78909c;">معیاری فارمیٹ (E.164)</span>
+          <div style="font-size: 18px; font-weight: bold; color: #263238;" dir="ltr">${phone}</div>
+        </div>
+        <button onclick="copyPhoneReport('${phone}', '${info.country}', '${info.carrier}')" style="background: #eceff1; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; color: #37474f; cursor: pointer;">
+          📋 رپورٹ کاپی کریں
+        </button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; font-size: 14px;">
+        <div style="background: #f8f9fa; padding: 8px; border-radius: 8px;">
+          <span style="color: #78909c; font-size: 12px;">ملک / ریجن:</span><br>
+          <strong>${info.flag} ${info.country}</strong>
+        </div>
+        <div style="background: #f8f9fa; padding: 8px; border-radius: 8px;">
+          <span style="color: #78909c; font-size: 12px;">نیٹ ورک آپریٹر:</span><br>
+          <strong>${info.carrier}</strong>
+        </div>
+      </div>
+
+      <h4 style="margin: 12px 0 8px 0; color: #0d47a1; font-size: 14px;">💬 میسنجر اور کالر آئی ڈی کی جانچ</h4>
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px;">
+        <a href="https://wa.me{digitsOnly}" target="_blank" style="display:flex; justify-content:space-between; background:#e8f5e9; color:#2e7d32; padding:9px 12px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:13px;">
+          <span>واٹس ایپ (WhatsApp) اکاؤنٹ چیک کریں</span><span>چیک کریں ↗</span>
+        </a>
+        <a href="https://t.me{digitsOnly}" target="_blank" style="display:flex; justify-content:space-between; background:#e1f5fe; color:#0277bd; padding:9px 12px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:13px;">
+          <span>ٹیلی گرام (Telegram) پروفائل چیک کریں</span><span>چیک کریں ↗</span>
+        </a>
+        <a href="https://truecaller.com{info.iso}/${digitsOnly}" target="_blank" style="display:flex; justify-content:space-between; background:#e3f2fd; color:#1565c0; padding:9px 12px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:13px;">
+          <span>ٹرو کالر (Truecaller) پر رجسٹرڈ نام</span><span>چیک کریں ↗</span>
+        </a>
+      </div>
+
+      <h4 style="margin: 12px 0 8px 0; color: #0d47a1; font-size: 14px;">🔐 سوشل میڈیا رجسٹریشن چیک</h4>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px;">
+        <a href="https://facebook.com" target="_blank" style="background:#f3f4f6; color:#1877f2; padding:8px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:12px; text-align:center; border:1px solid #e5e7eb;">📘 فیس بک ↗</a>
+        <a href="https://instagram.com" target="_blank" style="background:#f3f4f6; color:#e1306c; padding:8px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:12px; text-align:center; border:1px solid #e5e7eb;">📸 انسٹاگرام ↗</a>
+        <a href="https://snapchat.com" target="_blank" style="background:#f3f4f6; color:#b59b00; padding:8px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:12px; text-align:center; border:1px solid #e5e7eb;">👻 اسنیپ چیٹ ↗</a>
+        <a href="https://live.com" target="_blank" style="background:#f3f4f6; color:#00a4ef; padding:8px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:12px; text-align:center; border:1px solid #e5e7eb;">🪟 مائیکروسافٹ ↗</a>
+      </div>
+
+      <h4 style="margin: 12px 0 8px 0; color: #b71c1c; font-size: 14px;">🕵️ عوامی ویب سائٹس اور ڈیٹا لیک اسکین</h4>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://google.com{encodeURIComponent(phone)}%22+OR+%22${digitsOnly}%22+OR+%22${localZeroFormat}%22" target="_blank" style="display:flex; justify-content:space-between; background:#fff3e0; color:#e65100; padding:9px 12px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:13px;">
+          <span>گوگل ڈیپ سرچ (تمام فارمیٹس میں ویب ریکارڈ)</span><span>اسکین ↗</span>
+        </a>
+        <a href="https://google.com{digitsOnly}%22+OR+%22${localZeroFormat}%22" target="_blank" style="display:flex; justify-content:space-between; background:#ffebee; color:#c62828; padding:9px 12px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:13px;">
+          <span>ڈیٹا لیک اور کوڈ سائٹس (Pastebin / GitHub)</span><span>چیک کریں ↗</span>
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+function detectCountryAndCarrier(phone) {
+  if (phone.startsWith('+92')) {
+    let carrier = "پاکستان موبائل نیٹ ورک";
+    if (phone.startsWith('+9230') || phone.startsWith('+9232')) carrier = "Jazz (جاز / وارد)";
+    else if (phone.startsWith('+9231')) carrier = "Zong 4G (زونگ)";
+    else if (phone.startsWith('+9233')) carrier = "Ufone (یوفون)";
+    else if (phone.startsWith('+9234')) carrier = "Telenor (ٹیلی نار)";
+    else if (phone.startsWith('+92355')) carrier = "SCOM (ایس کام)";
+    return { country: "پاکستان", flag: "🇵🇰", iso: "pk", carrier: carrier, codeLength: 2 };
+  }
+  if (phone.startsWith('+966')) {
+    let carrier = "سعودی موبائل نیٹ ورک";
+    if (/^\+9665(0|3|5)/.test(phone)) carrier = "STC (ایس ٹی سی)";
+    else if (/^\+9665(4|6)/.test(phone)) carrier = "Mobily (موبائلی)";
+    else if (/^\+9665(8|9)/.test(phone)) carrier = "Zain (زین)";
+    else if (phone.startsWith('+96657')) carrier = "Virgin / Lebara";
+    return { country: "سعودی عرب", flag: "🇸🇦", iso: "sa", carrier: carrier, codeLength: 3 };
+  }
+  if (phone.startsWith('+971')) {
+    let carrier = "یو اے ای نیٹ ورک";
+    if (/^\+9715(0|4|6)/.test(phone)) carrier = "Etisalat (اتصالات)";
+    else if (/^\+9715(2|5|8)/.test(phone)) carrier = "du (ڈو)";
+    return { country: "متحدہ عرب امارات", flag: "🇦🇪", iso: "ae", carrier: carrier, codeLength: 3 };
+  }
+  if (phone.startsWith('+965')) return { country: "کویت", flag: "🇰🇼", iso: "kw", carrier: "Zain / Ooredoo / STC", codeLength: 3 };
+  if (phone.startsWith('+974')) return { country: "قطر", flag: "🇶🇦", iso: "qa", carrier: "Ooredoo / Vodafone", codeLength: 3 };
+  if (phone.startsWith('+968')) return { country: "عمان", flag: "🇴🇲", iso: "om", carrier: "Omantel / Ooredoo", codeLength: 3 };
+  if (phone.startsWith('+973')) return { country: "بحرین", flag: "🇧🇭", iso: "bh", carrier: "Batelco / Zain / STC", codeLength: 3 };
+  if (phone.startsWith('+91')) return { country: "بھارت", flag: "🇮🇳", iso: "in", carrier: "Jio / Airtel / Vi", codeLength: 2 };
+  if (phone.startsWith('+44')) return { country: "برطانیہ", flag: "🇬🇧", iso: "gb", carrier: "UK Mobile Network", codeLength: 2 };
+  if (phone.startsWith('+1')) return { country: "امریکہ / کینیڈا", flag: "🇺🇸", iso: "us", carrier: "US/CA Carrier", codeLength: 1 };
+  return { country: "بین الاقوامی نمبر", flag: "🌍", iso: "us", carrier: "عالمی نیٹ ورک", codeLength: 2 };
+}
+
+function copyPhoneReport(phone, country, carrier) {
+  const reportText = `🛡️ CyberTrack PRO فون رپورٹ:\nنمبر: ${phone}\nملک: ${country}\nنیٹ ورک: ${carrier}\nاسکین شدہ بذریعہ CyberTrack PRO`;
+  navigator.clipboard.writeText(reportText).then(() => {
+    alert("✅ فون نمبر کی رپورٹ کلپ بورڈ پر کاپی ہو گئی ہے!");
+  });
+}
+</script>
+
