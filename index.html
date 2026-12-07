@@ -684,105 +684,53 @@ const setTheme = t => { document.documentElement.dataset.theme = t; try { localS
 let _t = 'dark'; try { _t = localStorage.getItem('ct_theme') || 'dark'; } catch {}
 setTheme(_t);
 $('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
-  </script>
-<div class="card" id="phoneAuditCard" style="margin-top: 18px;" dir="rtl">
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+
+<div class="card" style="margin-top:18px" dir="rtl">
   <h3>📱 فون نمبر کا ایڈوانس پوسٹ مارٹم</h3>
-  <div style="display: flex; gap: 8px; margin-top: 10px; align-items: stretch;">
-    <input type="tel" id="ctPhoneInput" placeholder="+966501234567 / +923001234567" 
-           dir="ltr" inputmode="tel" autocomplete="off"
-           style="flex: 1; direction: ltr; unicode-bidi: isolate; text-align: left; padding: 12px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.3); background: rgba(15,23,42,0.6); color: inherit; font-size: 16px; font-family: monospace; outline: none;">
-    <button type="button" class="btn" id="ctPhoneBtn" style="padding: 0 20px; white-space: nowrap;">اسکین</button>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <input type="tel" id="ctP" placeholder="+966501234567" dir="ltr" inputmode="tel"
+           style="flex:1;direction:ltr;unicode-bidi:isolate;text-align:left;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px">
+    <button type="button" class="btn" id="ctB">اسکین</button>
   </div>
-  <div id="ctPhoneResult" style="margin-top: 12px;"></div>
+  <div id="ctO" style="margin-top:12px"></div>
 </div>
 
 <script>
-(function() {
-  const btn = document.getElementById('ctPhoneBtn');
-  const input = document.getElementById('ctPhoneInput');
-  const out = document.getElementById('ctPhoneResult');
+document.getElementById('ctB').onclick = function() {
+  var r = document.getElementById('ctP').value.trim().replace(/[\s\-\(\)\.]/g, '');
+  if (r.startsWith('00')) r = '+' + r.slice(2);
+  if (r.startsWith('03') && r.length === 11) r = '+92' + r.slice(1);
+  if (r.startsWith('05') && r.length === 10) r = '+966' + r.slice(1);
 
-  function runPhonePostmortem() {
-    const raw = input.value.trim();
-    if (!raw) {
-      out.innerHTML = '<div class="note" style="color: #f87171;">⚠️ براہ کرم پہلے فون نمبر درج کریں۔</div>';
-      return;
-    }
-
-    let p = raw.replace(/[\s\-\(\)\.]/g, '');
-    if (p.startsWith('00')) p = '+' + p.substring(2);
-    if (p.startsWith('03') && p.length === 11) p = '+92' + p.substring(1);
-    else if (p.startsWith('05') && p.length === 10) p = '+966' + p.substring(1);
-
-    if (!/^\+[1-9]\d{8,14}$/.test(p)) {
-      out.innerHTML = '<div class="note" style="color: #f87171;">❌ نمبر درست نہیں۔ ملک کے کوڈ (+966 یا +92) کے ساتھ لکھیں۔</div>';
-      return;
-    }
-
-    const digits = p.replace('+', '');
-    let country = 'بین الاقوامی نمبر 🌍', net = 'موبائل نیٹ ورک', iso = 'us', codeLen = 2;
-
-    if (p.startsWith('+92')) {
-      country = 'پاکستان 🇵🇰'; iso = 'pk'; codeLen = 2;
-      if (/^\+923(0|2)/.test(p)) net = 'Jazz / Warid';
-      else if (p.startsWith('+9231')) net = 'Zong 4G';
-      else if (p.startsWith('+9233')) net = 'Ufone';
-      else if (p.startsWith('+9234')) net = 'Telenor';
-    } else if (p.startsWith('+966')) {
-      country = 'سعودی عرب 🇸🇦'; iso = 'sa'; codeLen = 3;
-      if (/^\+9665(0|3|5)/.test(p)) net = 'STC (ایس ٹی سی)';
-      else if (/^\+9665(4|6)/.test(p)) net = 'Mobily (موبائلی)';
-      else if (/^\+9665(8|9)/.test(p)) net = 'Zain (زین)';
-    } else if (p.startsWith('+971')) {
-      country = 'متحدہ عرب امارات 🇦🇪'; iso = 'ae'; codeLen = 3;
-      net = 'Etisalat / du';
-    } else if (p.startsWith('+965')) {
-      country = 'کویت 🇰🇼'; iso = 'kw'; codeLen = 3;
-      net = 'Zain / Ooredoo / STC';
-    } else if (p.startsWith('+974')) {
-      country = 'قطر 🇶🇦'; iso = 'qa'; codeLen = 3;
-      net = 'Ooredoo / Vodafone';
-    }
-
-    const local0 = '0' + digits.substring(codeLen);
-    const encP = encodeURIComponent(p);
-
-    out.innerHTML = `
-      <div style="border-top: 1px solid rgba(148,163,184,0.2); padding-top: 12px; font-size: 14px; line-height: 1.7;">
-        <div><strong>معیاری نمبر:</strong> <span dir="ltr" style="direction:ltr; unicode-bidi:isolate; color: #38bdf8; font-weight: bold;">${p}</span></div>
-        <div><strong>ملک:</strong> ${country} | <strong>نیٹ ورک:</strong> ${net}</div>
-        
-        <div style="margin-top: 10px; font-weight: bold; color: #94a3b8; font-size: 13px;">🔍 اکاؤنٹ رجسٹریشن اور عوامی ریکارڈ چیک کریں:</div>
-        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
-          <a href="https://wa.me{digits}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; background: rgba(34,197,94,0.15); color: #4ade80; text-decoration: none; font-weight: bold;">
-            <span>💬 واٹس ایپ (WhatsApp) اکاؤنٹ چیک</span><span>↗</span>
-          </a>
-          <a href="https://t.me{digits}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; background: rgba(14,165,233,0.15); color: #38bdf8; text-decoration: none; font-weight: bold;">
-            <span>✈️ ٹیلی گرام (Telegram) پروفائل چیک</span><span>↗</span>
-          </a>
-          <a href="https://truecaller.com{iso}/${digits}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; background: rgba(59,130,246,0.15); color: #60a5fa; text-decoration: none; font-weight: bold;">
-            <span>📞 ٹرو کالر (Truecaller) پر نام چیک</span><span>↗</span>
-          </a>
-          <a href="https://facebook.com" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; background: rgba(148,163,184,0.15); color: inherit; text-decoration: none; font-weight: bold;">
-            <span>📘 فیس بک اکاؤنٹ ریکوری چیک</span><span>↗</span>
-          </a>
-          <a href="https://instagram.com" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; background: rgba(148,163,184,0.15); color: inherit; text-decoration: none; font-weight: bold;">
-            <span>📸 انسٹاگرام اکاؤنٹ ریکوری چیک</span><span>↗</span>
-          </a>
-          <a href="https://google.com{encP}%22+OR+%22${digits}%22+OR+%22${local0}%22" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; background: rgba(239,68,68,0.15); color: #f87171; text-decoration: none; font-weight: bold;">
-            <span>🕵️ گوگل ڈیپ سرچ (عوامی ویب سائٹس اور لیکس)</span><span>↗</span>
-          </a>
-        </div>
-      </div>
-    `;
+  var o = document.getElementById('ctO');
+  if (!/^\+[1-9]\d{8,14}$/.test(r)) {
+    o.innerHTML = '<p style="color:#f87171">❌ ملک کے کوڈ (+966 یا +92) کے ساتھ درست نمبر لکھیں</p>';
+    return;
   }
 
-  btn.addEventListener('click', runPhonePostmortem);
-  input.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') runPhonePostmortem();
-  });
-})();
+  var d = r.slice(1), c = 'بین الاقوامی 🌍', n = 'نیٹ ورک', i = 'us', l = 2;
+  if (r.startsWith('+92')) {
+    c = 'پاکستان 🇵🇰'; i = 'pk'; l = 2;
+    n = /^\+923(0|2)/.test(r) ? 'Jazz' : r.startsWith('+9231') ? 'Zong' : r.startsWith('+9233') ? 'Ufone' : r.startsWith('+9234') ? 'Telenor' : 'PK';
+  } else if (r.startsWith('+966')) {
+    c = 'سعودی عرب 🇸🇦'; i = 'sa'; l = 3;
+    n = /^\+9665(0|3|5)/.test(r) ? 'STC' : /^\+9665(4|6)/.test(r) ? 'Mobily' : /^\+9665(8|9)/.test(r) ? 'Zain' : 'SA';
+  } else if (r.startsWith('+971')) {
+    c = 'یو اے ای 🇦🇪'; i = 'ae'; l = 3; n = 'Etisalat/du';
+  }
+
+  var z = '0' + d.slice(l);
+  o.innerHTML = '<div style="line-height:1.8">' +
+    '<p><b>نمبر:</b> <span dir="ltr" style="direction:ltr;unicode-bidi:isolate;color:#38bdf8">' + r + '</span> | <b>ملک:</b> ' + c + ' | <b>نیٹ ورک:</b> ' + n + '</p>' +
+    '<a href="https://wa.me' + d + '" target="_blank" style="display:block;padding:9px;margin:6px 0;background:#14532d;color:#86efac;border-radius:8px;text-decoration:none">💬 واٹس ایپ چیک کریں ↗</a>' +
+    '<a href="https://t.me+' + d + '" target="_blank" style="display:block;padding:9px;margin:6px 0;background:#0c4a6e;color:#7dd3fc;border-radius:8px;text-decoration:none">✈️ ٹیلی گرام چیک کریں ↗</a>' +
+    '<a href="https://truecaller.com' + i + '/' + d + '" target="_blank" style="display:block;padding:9px;margin:6px 0;background:#1e3a8a;color:#93c5fd;border-radius:8px;text-decoration:none">📞 ٹرو کالر نام چیک ↗</a>' +
+    '<a href="https://facebook.com" target="_blank" style="display:block;padding:9px;margin:6px 0;background:#334155;color:#fff;border-radius:8px;text-decoration:none">📘 فیس بک ریکوری چیک ↗</a>' +
+    '<a href="https://google.com' + encodeURIComponent(r) + '%22+OR+%22' + d + '%22+OR+%22' + z + '%22" target="_blank" style="display:block;padding:9px;margin:6px 0;background:#7c2d12;color:#fdba74;border-radius:8px;text-decoration:none">🕵️ گوگل ڈیپ سرچ اور لیکس ↗</a>' +
+    '</div>';
+};
 </script>
 </body>
 </html>
