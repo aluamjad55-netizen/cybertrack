@@ -684,7 +684,7 @@ const setTheme = t => { document.documentElement.dataset.theme = t; try { localS
 let _t = 'dark'; try { _t = localStorage.getItem('ct_theme') || 'dark'; } catch {}
 setTheme(_t);
 $('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 
 <div class="card" style="margin-top:18px" dir="rtl">
@@ -703,6 +703,7 @@ document.getElementById('ctB').onclick = function() {
   if (r.startsWith('00')) r = '+' + r.slice(2);
   if (r.startsWith('03') && r.length === 11) r = '+92' + r.slice(1);
   if (r.startsWith('05') && r.length === 10) r = '+966' + r.slice(1);
+  if (/^(92|966|971|965|974)\d{8,11}$/.test(r)) r = '+' + r;
 
   var o = document.getElementById('ctO');
   if (!/^\+[1-9]\d{8,14}$/.test(r)) {
@@ -722,13 +723,20 @@ document.getElementById('ctB').onclick = function() {
   }
 
   var z = '0' + d.slice(l);
+  var gQuery = encodeURIComponent('"' + r + '" OR "' + d + '" OR "' + z + '"');
+  var googleUrl = 'https://google.com' + gQuery;
+  var waUrl = 'https://whatsapp.com' + d;
+  var tgUrl = 'https://t.me+' + d;
+  var tcUrl = 'https://truecaller.com' + i + '/' + d;
+  var fbUrl = 'https://facebook.com';
+
   o.innerHTML = '<div style="line-height:1.8">' +
     '<p><b>نمبر:</b> <span dir="ltr" style="direction:ltr;unicode-bidi:isolate;color:#38bdf8">' + r + '</span> | <b>ملک:</b> ' + c + ' | <b>نیٹ ورک:</b> ' + n + '</p>' +
-    '<a href="https://wa.me' + d + '" target="_blank" style="display:block;padding:9px;margin:6px 0;background:#14532d;color:#86efac;border-radius:8px;text-decoration:none">💬 واٹس ایپ چیک کریں ↗</a>' +
-    '<a href="https://t.me+' + d + '" target="_blank" style="display:block;padding:9px;margin:6px 0;background:#0c4a6e;color:#7dd3fc;border-radius:8px;text-decoration:none">✈️ ٹیلی گرام چیک کریں ↗</a>' +
-    '<a href="https://truecaller.com' + i + '/' + d + '" target="_blank" style="display:block;padding:9px;margin:6px 0;background:#1e3a8a;color:#93c5fd;border-radius:8px;text-decoration:none">📞 ٹرو کالر نام چیک ↗</a>' +
-    '<a href="https://facebook.com" target="_blank" style="display:block;padding:9px;margin:6px 0;background:#334155;color:#fff;border-radius:8px;text-decoration:none">📘 فیس بک ریکوری چیک ↗</a>' +
-    '<a href="https://google.com' + encodeURIComponent(r) + '%22+OR+%22' + d + '%22+OR+%22' + z + '%22" target="_blank" style="display:block;padding:9px;margin:6px 0;background:#7c2d12;color:#fdba74;border-radius:8px;text-decoration:none">🕵️ گوگل ڈیپ سرچ اور لیکس ↗</a>' +
+    '<a href="' + waUrl + '" target="_blank" rel="noopener" style="display:block;padding:9px;margin:6px 0;background:#14532d;color:#86efac;border-radius:8px;text-decoration:none">💬 واٹس ایپ چیک کریں ↗</a>' +
+    '<a href="' + tgUrl + '" target="_blank" rel="noopener" style="display:block;padding:9px;margin:6px 0;background:#0c4a6e;color:#7dd3fc;border-radius:8px;text-decoration:none">✈️ ٹیلی گرام چیک کریں ↗</a>' +
+    '<a href="' + tcUrl + '" target="_blank" rel="noopener" style="display:block;padding:9px;margin:6px 0;background:#1e3a8a;color:#93c5fd;border-radius:8px;text-decoration:none">📞 ٹرو کالر نام چیک ↗</a>' +
+    '<a href="' + fbUrl + '" target="_blank" rel="noopener" style="display:block;padding:9px;margin:6px 0;background:#334155;color:#fff;border-radius:8px;text-decoration:none">📘 فیس بک ریکوری چیک ↗</a>' +
+    '<a href="' + googleUrl + '" target="_blank" rel="noopener" style="display:block;padding:9px;margin:6px 0;background:#7c2d12;color:#fdba74;border-radius:8px;text-decoration:none">🕵️ گوگل ڈیپ سرچ اور لیکس ↗</a>' +
     '</div>';
 };
 </script>
