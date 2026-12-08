@@ -801,80 +801,41 @@ document.getElementById('ctB').onclick = function() {
     '<a href="' + baseG + qLeaks + '" target="_blank" rel="noopener" style="display:block;padding:9px;margin:5px 0;background:#7f1d1d;color:#fca5a5;border-radius:8px;text-decoration:none;font-weight:bold;">🚨 ڈیٹا لیکس، پی ڈی ایف فائلیں اور ٹیلی گرام گروپس ↗</a>' +
     '<a href="' + baseG + qSpam + '" target="_blank" rel="noopener" style="display:block;padding:9px;margin:5px 0;background:#451a03;color:#fde047;border-radius:8px;text-decoration:none;font-weight:bold;">⚠️ فراڈ اور اسپام کال رپورٹس (عربی و انگریزی) ↗</a>' +
   '</div>';
-};style='color:#f87171;'>❌ بیک گراؤنڈ سرور سے رابطہ نہیں ہو سکا۔ (یقینی بنائیں کہ Render سرور آن ہے)</span>";
-    from flask import Flask, request, jsonify
-from flask_cors import CORS
-import subprocess
-import re
-import phonenumbers
-from phonenumbers import geocoder, carrier, timezone
-from googlesearch import search
+  var deepDiv = document.createElement("div");
+  deepDiv.id = "deepScanBox";
+  deepDiv.style.cssText = "margin-top:15px; padding:12px; background:#0f172a; border:2px solid #38bdf8; border-radius:10px; color:#f8fafc; font-size:14px; text-align:right;";
+  deepDiv.innerHTML = "⏳ <b>ڈیپ بیک گراؤنڈ اسکین جاری ہے...</b> (20 سے 40 سیکنڈ انتظار کریں)";
+  o.appendChild(deepDiv);
 
-app = Flask(__name__)
-CORS(app)
+  var cleanNum = document.getElementById("ctP").value.replace(/[^0-9]/g, '');
+  var cc = cleanNum.startsWith("92") || cleanNum.startsWith("03") ? "92" : "966";
+  var phoneWithoutCC = cleanNum.startsWith("0") ? cleanNum.slice(1) : (cleanNum.startsWith(cc) ? cleanNum.slice(cc.length) : cleanNum);
 
-@app.route('/check', methods=['GET'])
-def check_number():
-    country_code = request.args.get('cc')
-    phone = request.args.get('phone')
+  var host = "scan-serve-qnpc" + ".onrender.com";
+  var apiUrl = "https://" + host + "/check?cc=" + cc + "&phone=" + phoneWithoutCC;
 
-    if not country_code or not phone:
-        return jsonify({"status": "error", "message": "cc aur phone zaroori hain"}), 400
-
-    full_num = f"+{country_code}{phone}"
-    local_num = f"0{phone}"
-    spaced_num = f"{local_num[:4]} {local_num[4:]}"
-    results_list = []
-
-    # 1. ٹیلی کام، ملک اور ٹائم زون کی گہری تکنیکی جانچ
-    try:
-        parsed_num = phonenumbers.parse(full_num)
-        if phonenumbers.is_valid_number(parsed_num):
-            region = geocoder.description_for_number(parsed_num, "en")
-            net_carrier = carrier.name_for_number(parsed_num, "en")
-            tz = ", ".join(timezone.time_zones_for_number(parsed_num))
-            if region:
-                results_list.append(f"📍 رجسٹرڈ علاقہ: {region}")
-            if net_carrier:
-                results_list.append(f"📡 اصل نیٹ ورک کمپنی: {net_carrier}")
-            if tz:
-                results_list.append(f"🕒 ٹائم زون: {tz}")
-        else:
-            results_list.append("⚠️ تنبیہ: یہ نمبر بین الاقوامی معیار کے مطابق غیر فعال یا غلط معلوم ہوتا ہے")
-    except Exception:
-        pass
-
-    # 2. سوشل میڈیا اور ویب سائٹس پر اکاؤنٹ رجسٹریشن چیک (Ignorant)
-    try:
-        command = ["ignorant", country_code, phone]
-        process = subprocess.run(command, capture_output=True, text=True, timeout=40)
-        for line in process.stdout.splitlines():
-            if "[+]" in line:
-                clean_site = re.sub(r'\x1b\[[0-9;]*m', '', line).replace("[+]", "").strip()
-                results_list.append(f"👤 اکاؤنٹ رجسٹرڈ: {clean_site}")
-    except Exception:
-        pass
-
-    # 3. ڈیپ گوگل ڈورکنگ: سوشل میڈیا پوسٹس، عوامی لنکس اور دستاویزات
-    dork_queries = [
-        ("🌐 عوامی ویب لنک", f'"{full_num}" OR "{local_num}" OR "{spaced_num}"'),
-        ("📱 سوشل میڈیا تذکرہ", f'("{full_num}" OR "{local_num}") (site:facebook.com OR site:instagram.com OR site:x.com OR site:tiktok.com)'),
-        ("📄 عوامی فائل/دستاویز", f'("{full_num}" OR "{local_num}") (filetype:pdf OR filetype:xlsx OR filetype:txt)')
-    ]
-
-    for label, query in dork_queries:
-        try:
-            for url in search(query, num_results=3):
-                results_list.append(f"{label}: {url}")
-        except Exception:
-            pass
-
-    return jsonify({
-        "status": "success",
-        "number": full_num,
-        "registered_on": results_list,
-        "total_found": len(results_list)
+  fetch(apiUrl)
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      if (data.status === "success") {
+        if (data.registered_on && data.registered_on.length > 0) {
+          var html = "<div style='color:#4ade80; font-weight:bold; margin-bottom:8px;'>✅ یہ نمبر درج ذیل پلیٹ فارمز پر رجسٹرڈ پایا گیا:</div><ul style='margin:0; padding-right:20px; line-height:1.8;'>";
+          data.registered_on.forEach(function(site) {
+            html += "<li>" + site + "</li>";
+          });
+          html += "</ul>";
+          deepDiv.innerHTML = html;
+        } else {
+          deepDiv.innerHTML = "<span style='color:#facc15;'>ℹ️ ان پلیٹ فارمز پر کوئی عوامی رجسٹریشن نہیں ملی۔</span>";
+        }
+      } else {
+        deepDiv.innerHTML = "<span style='color:#f87171;'>⚠️ سرور خرابی: " + data.message + "</span>";
+      }
     })
-
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
+    .catch(function(err) {
+      deepDiv.innerHTML = "<span style='color:#f87171;'>❌ بیک گراؤنڈ سرور سے رابطہ نہیں ہو سکا۔</span>";
+    });
+};
+</script>
+</body>
+</html>
