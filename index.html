@@ -802,6 +802,44 @@ document.getElementById('ctB').onclick = function() {
     '<a href="' + baseG + qSpam + '" target="_blank" rel="noopener" style="display:block;padding:9px;margin:5px 0;background:#451a03;color:#fde047;border-radius:8px;text-decoration:none;font-weight:bold;">⚠️ فراڈ اور اسپام کال رپورٹس (عربی و انگریزی) ↗</a>' +
   '</div>';
 };
+    // === یہاں سے نیا بیک گراؤنڈ اسکین کوڈ شروع ہوتا ہے ===
+  var deepDiv = document.createElement("div");
+  deepDiv.id = "deepScanBox";
+  deepDiv.style = "margin-top:15px; padding:12px; background:#0f172a; border:1px solid #38bdf8; border-radius:10px; color:#f8fafc; font-size:14px;";
+  deepDiv.innerHTML = "⏳ <b>ڈیپ بیک گراؤنڈ اسکین جاری ہے...</b> (مختلف ویب سائٹس پر رجسٹریشن چیک ہو رہی ہے، 20-30 سیکنڈ انتظار کریں)";
+  o.appendChild(deepDiv);
+
+  // ملک کا کوڈ اور نمبر خودکار طریقے سے الگ کرنا
+  var cc = isPK ? "92" : "966";
+  var phoneWithoutCC = d.slice(cc.length);
+
+  // یہاں اپنا Render والا لائیو لنک لگائیں
+  var apiUrl = "https://onrender.com" + cc + "&phone=" + phoneWithoutCC;
+
+
+  fetch(apiUrl)
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      if (data.status === "success") {
+        if (data.registered_on && data.registered_on.length > 0) {
+          var html = "<div style='color:#4ade80; font-weight:bold; margin-bottom:8px;'>✅ یہ نمبر درج ذیل پلیٹ فارمز پر رجسٹرڈ پایا گیا:</div><ul style='margin:0; padding-right:20px; line-height:1.8;'>";
+          data.registered_on.forEach(function(site) {
+            html += "<li>" + site + "</li>";
+          });
+          html += "</ul>";
+          deepDiv.innerHTML = html;
+        } else {
+          deepDiv.innerHTML = "<span style='color:#facc15;'>ℹ️ ان پلیٹ فارمز پر کوئی عوامی رجسٹریشن نہیں ملی۔</span>";
+        }
+      } else {
+        deepDiv.innerHTML = "<span style='color:#f87171;'>⚠️ سرور خرابی: " + data.message + "</span>";
+      }
+    })
+    .catch(function(err) {
+      deepDiv.innerHTML = "<span style='color:#f87171;'>❌ بیک گراؤنڈ سرور سے رابطہ نہیں ہو سکا۔ (یقینی بنائیں کہ Render سرور آن ہے)</span>";
+    });
+  // === نیا کوڈ یہاں ختم ہوتا ہے ===
+
 </script>
 </body>
 </html>
