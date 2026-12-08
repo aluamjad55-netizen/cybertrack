@@ -748,15 +748,16 @@ document.getElementById('ctB').onclick = function() {
   var baseG = 'https:' + sl + sl + 'google.com' + sl + 'search?q=';
 
   // وسیع اور لچکدار سرچ کیوریز (بغیر سخت ڈبل کوٹس کے تاکہ زیادہ رزلٹس آئیں)
-  var qBroad = encodeURIComponent(local0 + ' OR ' + d + ' OR "' + spacedNum + '"');
-  var qTc = encodeURIComponent('site:truecaller.com ' + d + ' OR ' + local0);
-  var qSocialPosts = encodeURIComponent('(site:facebook.com OR site:instagram.com OR site:x.com OR site:twitter.com OR site:tiktok.com OR site:linkedin.com) (' + local0 + ' OR ' + d + ')');
-  var qGaming = encodeURIComponent('(' + local0 + ' OR ' + d + ') (game OR bet OR casino OR ludo OR pubg OR freefire OR teenpatti OR 1xbet OR win)');
+    var numGroup = '("' + local0 + '" OR "' + d + '" OR "' + spacedNum + '")';
+  var qBroad = encodeURIComponent(numGroup);
+  var qTc = encodeURIComponent('site:truecaller.com ' + numGroup);
+  var qSocialPosts = encodeURIComponent('(site:facebook.com OR site:instagram.com OR site:x.com OR site:twitter.com OR site:tiktok.com OR site:linkedin.com) ' + numGroup);
+  var qGaming = encodeURIComponent(numGroup + ' (game OR bet OR casino OR ludo OR pubg OR freefire OR teenpatti OR 1xbet)');
   var qMarket = isSA 
-    ? encodeURIComponent('(site:haraj.com.sa OR site:opensooq.com OR site:mstaml.com) (' + local0 + ' OR ' + d + ')')
-    : encodeURIComponent('(site:olx.com.pk OR site:pakwheels.com OR site:zameen.com) (' + local0 + ' OR ' + d + ')');
-  var qLeaks = encodeURIComponent('(site:pastebin.com OR site:github.com OR site:reddit.com OR site:t.me OR filetype:pdf OR filetype:xlsx) (' + local0 + ' OR ' + d + ')');
-  var qSpam = encodeURIComponent('(' + local0 + ' OR ' + d + ') (spam OR scam OR fraud OR caller OR report OR نصب OR احتيال)');
+    ? encodeURIComponent('(site:haraj.com.sa OR site:opensooq.com OR site:mstaml.com) ' + numGroup)
+    : encodeURIComponent('(site:olx.com.pk OR site:pakwheels.com OR site:zameen.com) ' + numGroup);
+  var qLeaks = encodeURIComponent('(site:pastebin.com OR site:github.com OR site:reddit.com OR site:t.me OR filetype:pdf OR filetype:xlsx) ' + numGroup);
+  var qSpam = encodeURIComponent(numGroup + ' (spam OR scam OR fraud OR caller OR report OR نصب OR احتيال)');
 
   // براہِ راست پلیٹ فارم لنکس
   var waUrl = 'https:' + sl + sl + 'wa.me' + sl + d;
