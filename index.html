@@ -814,7 +814,10 @@ document.getElementById('ctB').onclick = function() {
   var phoneWithoutCC = d.slice(cc.length);
 
   // یہاں اپنا Render والا لائیو لنک لگائیں
-  var apiUrl = "https://onrender.com" + cc + "&phone=" + phoneWithoutCC;
+  var host = "scan-serve-qnpc" + ".onrender.com";
+var apiUrl = "https://" + host + "/check?cc=" + cc + "&phone=" + phoneWithoutCC;
+
+
 
 
   fetch(apiUrl)
